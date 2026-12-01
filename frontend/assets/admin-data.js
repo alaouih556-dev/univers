@@ -21,6 +21,7 @@ const QUOTE_STATUS = { draft: 'Draft', sent: 'Sent', accepted: 'Accepted', refus
 const ORDER_STATUS = { draft: 'Draft', confirmed: 'Confirmed', delivered: 'Delivered', cancelled: 'Cancelled' };
 const PAY_METHODS = ['Bank transfer', 'Cheque', 'Card', 'Cash'];
 const DELIVERY_STATUS = { draft: 'Draft', delivered: 'Delivered & signed' };
+const MESSAGE_STATUS = { new: 'New', in_progress: 'In Progress', quote_sent: 'Quote sent', accepted: 'Accepted', declined: 'Declined' };
 const RECEIPT_STATUS = { draft: 'Draft', validated: 'Compliant', dispute: 'Dispute' };
 const CONDITIONS = { ok: 'Compliant', damaged: 'Damaged', missing: 'Missing' };
 const fmtMAD = n => new Intl.NumberFormat(window.LuxorI18n?.numLocale || 'en-US', { maximumFractionDigits: 0 }).format(Math.round(n || 0)) + ' MAD';
@@ -143,6 +144,14 @@ const updateStatus = (id, status) => after(() => send('PATCH', `/projects/${enc(
 const toggleStep = (id, key) => after(() => send('POST', `/projects/${enc(id)}/steps/${enc(key)}`));
 const addPayment = (id, { amount, date, method }) => after(() => send('POST', `/projects/${enc(id)}/payments`, { amount, date, method }));
 const addNote = (id, text) => { if (!String(text ?? '').trim()) return Promise.resolve(); return after(() => send('POST', `/projects/${enc(id)}/notes`, { text })); };
+/* if a later step fails, the quote may already exist: reload so the page shows what was really saved */
+const acceptMessage = async (id, data = {}) => {
+  try { return await after(() => send('POST', `/messages/${enc(id)}/accept`, data)); }
+  catch (e) { if (e.message !== 'auth') { try { await refresh(); notify(); } catch {} } throw e; }
+};
+const addProject = data => after(async () => (await send('POST', '/projects', data)).id);
+const createMessageQuote = (id, data) => after(async () => (await send('POST', `/messages/${enc(id)}/quote`, data)).id);
+const setMessageStatus = (id, status) => after(() => send('PATCH', `/messages/${enc(id)}/status`, { status }));
 const markRead = (id, read = true) => after(() => send('PATCH', `/messages/${enc(id)}`, { read }));
 
 /* ---------------- clients ---------------- */
@@ -195,14 +204,14 @@ const sampleCounts = () => ({ clients: db.clients.filter(c => c.sample).length, 
 const removeSampleData = () => after(() => send('DELETE', '/sample-data'));
 
 window.LuxorStore = {
-  STATUSES, STATUS_LABEL, TYPE_LABEL, STEPS, CLIENT_TYPES, QUOTE_STATUS, ORDER_STATUS, PAY_METHODS, DELIVERY_STATUS, RECEIPT_STATUS, CONDITIONS,
+  STATUSES, STATUS_LABEL, TYPE_LABEL, STEPS, CLIENT_TYPES, QUOTE_STATUS, ORDER_STATUS, PAY_METHODS, DELIVERY_STATUS, RECEIPT_STATUS, MESSAGE_STATUS, CONDITIONS,
   async init(req) { request = req; await refresh(); },
   reload: () => after(() => null),
   loaded: () => loaded,
   get: () => db, subscribe: fn => (subs.add(fn), () => subs.delete(fn)),
   project, client, quote, order, delivery, receipt, invoice, invoiceOf, receiptTotals, receiptCompliant, suppliers, remainingFor, metrics, notifications,
   paidFor, depositFor, dueFor, payStatus, progressOf,
-  updateStatus, toggleStep, addPayment, addNote, markRead,
+  updateStatus, toggleStep, addPayment, addNote, markRead, setMessageStatus, createMessageQuote, acceptMessage, addProject,
   addClient, updateClient, removeClient, clientUsage,
   quoteTotals, quoteExpiry, saveQuote, setQuoteStatus, removeQuote, convertQuote,
   saveOrder, setOrderStatus, removeOrder, saveDelivery, setDeliveryStatus, removeDelivery, saveReceipt, setReceiptStatus, removeReceipt, createInvoice,

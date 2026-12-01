@@ -299,6 +299,7 @@ function fillProjects(root) {
       <td class="act"><a class="btn pill-sm" href="#/projects/${p.id}">View details</a></td></tr>`;
   }).join('');
   $('#pempty', root).hidden = list.length > 0;
+  $('#pempty', root).textContent = S.get().projects.length ? 'No project matches your search.' : 'No projects yet.';
 }
 function wireProjects(root) {
   const inp = $('#tsearch', root);
@@ -390,10 +391,36 @@ function drawRevenue() {
 /* ---------------- projects page ---------------- */
 function viewProjects(v) {
   const m = S.metrics();
-  v.innerHTML = `${titleRow('Projects', `<span class="chip"><i class="live"></i>${m.total} projects · ${money(m.amountDue)} due</span>`)}
+  v.innerHTML = `${titleRow('Projects', `<div class="row-gap"><span class="chip"><i class="live"></i>${m.total} projects · ${money(m.amountDue)} due</span><button class="btn primary" id="newproject">${ico('plus')}New project</button></div>`)}
     ${toolbar({ report: false })}${projectsCard('All projects')}`;
   wireToolbar(v, () => fillProjects(v));
   wireProjects(v);
+  $('#newproject', v).onclick = () => openProjectForm();
+}
+function openProjectForm(clientId = '') {
+  const db = S.get();
+  if (!db.clients.length) return toast('Add a client first.', 'err');
+  const start = S.today(), end = S.today(); end.setDate(end.getDate() + 45);   // same default as a project created from a quote
+  const m = openModal(`<form id="npform" class="pform" novalidate>
+    <div class="m-head"><h2>New project</h2><button type="button" class="icon-btn" data-close aria-label="Close">${ico('x')}</button></div>
+    <div class="m-body single"><div class="fields">
+      <label class="full">Project name *<input name="title" maxlength="140" placeholder="e.g. Custom living room set"></label>
+      <label>Client *<select name="clientId"><option value="">Choose a client</option>${db.clients.map(c => `<option value="${esc(c.id)}" translate="no" ${c.id === clientId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label>Type<select name="type">${Object.entries(S.TYPE_LABEL).map(([k, l]) => `<option value="${k}" ${k === 'custom' ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="full">Total price (MAD, incl. VAT) *<input name="totalPrice" type="number" min="1" max="100000000" step="1" inputmode="numeric"></label>
+      <label>Start date *<input name="startDate" type="date" value="${S.iso(start)}"></label>
+      <label>Delivery date *<input name="deliveryDate" type="date" value="${S.iso(end)}"></label>
+      <label class="full">Description<textarea name="description" rows="3" maxlength="4000"></textarea></label>
+    </div></div>
+    <p class="form-err" id="nperr" role="alert"></p>
+    <div class="m-foot"><button type="button" class="btn outline" data-close>Cancel</button><button type="submit" class="btn primary">Create project</button></div></form>`);
+  const f = $('#npform', m); f.title.focus();
+  f.onsubmit = async e => {
+    e.preventDefault(); const btn = $('[type=submit]', f), err = $('#nperr', m); if (btn.disabled) return;
+    btn.disabled = true; err.textContent = '';
+    try { const id = await S.addProject(Object.fromEntries(new FormData(f))); closeModal(); toast('Project created.'); location.hash = '#/projects/' + id; }
+    catch (x) { if (x.message !== 'auth') err.textContent = x.message; btn.disabled = false; }
+  };
 }
 
 /* ---------------- project details ---------------- */
@@ -428,7 +455,7 @@ function viewProject(id) {
           <p class="sub small">Changing the status updates the dashboard instantly.</p></section>
         <section class="card white"><div class="card-head"><h2>Client</h2><span class="type">${S.CLIENT_TYPES[c.type] || c.type}</span></div>
           <p class="client-name">${esc(c.name)}</p>
-          <ul class="contact"><li>${ico('phone')}<a href="tel:${esc(c.phone.replace(/\s/g, ''))}">${esc(c.phone)}</a></li><li>${ico('mail')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li><li>${ico('pin')}<span>${esc(c.address)}, ${esc(c.city)}</span></li></ul></section>
+          <ul class="contact">${c.phone ? `<li>${ico('phone')}<a href="tel:${esc(c.phone.replace(/\s/g, ''))}">${esc(c.phone)}</a></li>` : ''}${c.email ? `<li>${ico('mail')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>` : ''}${c.address || c.city ? `<li>${ico('pin')}<span>${esc([c.address, c.city].filter(Boolean).join(', '))}</span></li>` : ''}</ul></section>
         <section class="card sable"><h2>Dates</h2>
           <dl class="dates-dl"><dt>Start</dt><dd>${fdate(p.startDate)}</dd><dt>Expected delivery</dt><dd class="${p.status !== 'finished' && S.parse(p.deliveryDate) < S.today() ? 'late' : ''}">${fdate(p.deliveryDate)}</dd><dt>Completed</dt><dd>${fdate(p.completedDate)}</dd></dl></section>
         <section class="card white"><div class="card-head"><h2>Payment</h2><span class="pay pay-${ps}">${{ paid: 'Paid', partial: 'Partially paid', unpaid: 'Unpaid' }[ps]}</span></div>
@@ -530,7 +557,7 @@ function clientCards(db) {
       <hr class="dash"><div class="cc-stats"><span><small>Projects</small><b>${ps.length}</b></span><span><small>Billed</small><b>${money(billed)}</b></span><span><small>Due</small><b class="${due ? 'gold-amount' : ''}">${money(due)}</b></span></div>
       ${ps.length ? `<div class="cc-projects">${ps.map(p => `<a href="#/projects/${p.id}">${esc(p.title)} ${pill(p.status)}</a>`).join('')}</div>` : ''}
       ${qs.length || os.length || ds.length || rs.length || fs.length ? `<div class="cc-docs">${docLink('quotes', qs, 'Quotes', c)}${docLink('orders', os, 'Purchase orders', c, late ? '<i class="cc-flag late-flag">Late</i>' : todo ? '<i class="cc-flag">To deliver</i>' : '')}${docLink('deliveries', ds, 'Delivery notes', c)}${docLink('receipts', rs, 'Reception notes', c)}${docLink('invoices', fs, 'Invoices', c)}</div>` : ''}
-      <div class="cc-btns"><button class="btn pill-sm cc-quote" data-quoteclient>${ico('plus')}New quote</button><button class="btn pill-sm cc-quote" data-orderclient>${ico('plus')}Purchase order</button><button class="btn pill-sm cc-quote" data-deliveryclient>${ico('plus')}Delivery note</button><button class="btn pill-sm cc-quote" data-receiptclient>${ico('plus')}Reception note</button></div>
+      <div class="cc-btns"><button class="btn pill-sm cc-quote" data-projectclient>${ico('plus')}New project</button><button class="btn pill-sm cc-quote" data-quoteclient>${ico('plus')}New quote</button><button class="btn pill-sm cc-quote" data-orderclient>${ico('plus')}Purchase order</button><button class="btn pill-sm cc-quote" data-deliveryclient>${ico('plus')}Delivery note</button><button class="btn pill-sm cc-quote" data-receiptclient>${ico('plus')}Reception note</button></div>
 </article>`; }).join('')}</section>`
       : `<div class="card white empty-state"><p>${q ? 'No client matches your search.' : 'No clients yet.'}</p>${q ? '' : `<button class="btn primary" id="addclient2">${ico('plus')}Add your first client</button>`}</div>`}`;
 }
@@ -541,6 +568,7 @@ function wireClientCards(v, db) {
     const c = S.client(card.dataset.client);
     $('[data-editclient]', card).onclick = () => openClientForm(c);
     $('[data-delclient]', card).onclick = () => deleteClient(c);
+    $('[data-projectclient]', card).onclick = () => openProjectForm(c.id);
     $('[data-quoteclient]', card).onclick = () => openQuoteEditor({ clientId: c.id });
     $('[data-orderclient]', card).onclick = () => openQuoteEditor({ clientId: c.id }, 'order');
     $('[data-deliveryclient]', card).onclick = () => startClientDelivery(c.id);
@@ -789,25 +817,11 @@ function openQuoteEditor(q, kind = 'quote') {
 const frMoney = n => new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n || 0) + ' MAD';
 const frDate = s => S.parse(s).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 const FR_TYPE = { catalog: 'Commande catalogue', custom: 'Fabrication sur mesure', interior: 'Architecture d’intérieur' };
-function viewQuote(id) {
-  const v = $('#view'), q = S.quote(id);
-  if (!q) { v.innerHTML = `${titleRow('Quote not found')}<p><a class="btn outline" href="#/clients">${ico('back')}Back to clients</a></p>`; return; }
-  const c = S.client(q.clientId) || {}, co = S.get().company || {}, t = S.quoteTotals(q), exp = S.quoteExpiry(q), locked = !!(q.projectId && S.project(q.projectId));
+/* the quote document (devis), used on the quote page and for PDFs */
+function quoteDoc(q) {
+  const c = S.client(q.clientId) || {}, co = S.get().company || {}, t = S.quoteTotals(q), exp = S.quoteExpiry(q);
   const legal = [co.ice && `ICE : ${co.ice}`, co.rc && `RC : ${co.rc}`, co.if_number && `IF : ${co.if_number}`, co.patente && `Patente : ${co.patente}`].filter(Boolean).join(' · ');
-  v.innerHTML = `<a class="back-link" href="${tabHref('quotes')}">${ico('back')} Quotes</a>
-    <div class="title-row detail-title"><div><p class="lbl">Quote · ${esc(c.name || '')}</p><h1>${esc(q.number)}</h1></div>${qpill(q.status)}</div>
-    <div class="quote-bar card white">
-      <div class="seg" role="radiogroup" aria-label="Quote status">${Object.entries(QS).map(([k, l]) => `<button role="radio" aria-checked="${q.status === k}" class="${q.status === k ? 'on' : ''}" data-qstatus="${k}" ${locked ? 'disabled' : ''}>${l}</button>`).join('')}</div>
-      <div class="row-gap">
-        ${locked ? `<a class="btn outline" href="#/projects/${q.projectId}">${ico('arrow')}Open project</a>` : `<button class="btn outline" id="qedit">${ico('edit')}Edit</button><button class="btn primary" id="qconvert">${ico('check')}Accept & create project</button>`}
-        <button class="btn outline" id="qorder">${ico('file')}Purchase order</button>
-        <button class="btn outline" id="qprint">${ico('download')}Print / PDF</button>
-        <button class="icon-btn danger" id="qdel" title="Delete quote" aria-label="Delete quote">${ico('trash')}</button>
-      </div>
-    </div>
-    ${docChain({ quote: q, cur: q.id })}
-    ${!co.ice && !co.address ? `<p class="hint-bar">${ico('info')}<span>Add your company address, ICE and RC in <a href="#/settings">Settings</a> so they appear on the quote.</span></p>` : ''}
-    <article class="quote-doc" lang="fr">
+  return `<article class="quote-doc devis-doc" lang="fr">
       <header class="qd-head">
         <div class="qd-co"><img src="${A}luxor-logo-gold.webp" alt="${esc(co.name || 'Luxor Création')}"><div><b>${esc(co.name || 'Luxor Création')}</b>${co.tagline ? `<span>${esc(co.tagline)}</span>` : ''}${co.address || co.city ? `<span>${esc([co.address, co.city].filter(Boolean).join(', '))}</span>` : ''}${co.phone ? `<span>Tél. ${esc(co.phone)}</span>` : ''}${co.email ? `<span>${esc(co.email)}</span>` : ''}${co.website ? `<span>${esc(co.website)}</span>` : ''}</div></div>
         <div class="qd-title"><h2>DEVIS</h2><dl><dt>N°</dt><dd>${esc(q.number)}</dd><dt>Date</dt><dd>${frDate(q.date)}</dd><dt>Valable jusqu’au</dt><dd>${frDate(exp)}</dd></dl></div>
@@ -821,11 +835,36 @@ function viewQuote(id) {
         <div class="qd-notes">${q.notes ? `<p class="qd-lbl">Conditions</p><p>${esc(q.notes)}</p>` : ''}${q.depositPct ? `<p>Acompte de <b>${q.depositPct} %</b> à la commande, soit <b>${frMoney(t.deposit)}</b>. Solde à la livraison.</p>` : ''}${co.bank ? `<p class="qd-lbl">Règlement par virement</p><p>RIB : ${esc(co.bank)}</p>` : ''}</div>
         <dl class="qd-totals"><dt>Total HT</dt><dd>${frMoney(t.subtotal)}</dd>${t.discount ? `<dt>Remise ${String(q.discount).replace('.', ',')} %</dt><dd>− ${frMoney(t.discount)}</dd><dt>Net HT</dt><dd>${frMoney(t.net)}</dd>` : ''}${q.vat ? `<dt>TVA 20 %</dt><dd>${frMoney(t.vat)}</dd>` : '<dt>TVA</dt><dd>Non applicable</dd>'}<dt class="tot">Total ${q.vat ? 'TTC' : 'HT'}</dt><dd class="tot">${frMoney(t.total)}</dd></dl>
       </section>
-      <section class="qd-sign"><div><p class="qd-lbl">Bon pour accord</p><p class="qd-small">Date, signature et cachet du client, précédés de la mention « Bon pour accord ».</p></div><div class="qd-box"></div></section>
-      ${legal ? `<footer class="qd-foot">${esc(co.name || 'Luxor Création')} · ${esc(legal)}</footer>` : ''}
+      <div class="qd-end"><section class="qd-sign"><div><p class="qd-lbl">Bon pour accord</p><p class="qd-small">Date, signature et cachet du client, précédés de la mention « Bon pour accord ».</p></div><div class="qd-box"></div></section>
+      ${legal ? `<footer class="qd-foot">${esc(co.name || 'Luxor Création')} · ${esc(legal)}</footer>` : ''}</div>
     </article>`;
+}
+function downloadQuote(q, btn) {
+  const box = document.createElement('div'); box.innerHTML = quoteDoc(q);
+  return downloadPdf(box.firstElementChild, `Devis-${q.number}.pdf`, btn);
+}
+function viewQuote(id) {
+  const v = $('#view'), q = S.quote(id);
+  if (!q) { v.innerHTML = `${titleRow('Quote not found')}<p><a class="btn outline" href="#/clients">${ico('back')}Back to clients</a></p>`; return; }
+  const c = S.client(q.clientId) || {}, co = S.get().company || {}, t = S.quoteTotals(q), locked = !!(q.projectId && S.project(q.projectId));
+  v.innerHTML = `<a class="back-link" href="${tabHref('quotes')}">${ico('back')} Quotes</a>
+    <div class="title-row detail-title"><div><p class="lbl">Quote · ${esc(c.name || '')}</p><h1>${esc(q.number)}</h1></div>${qpill(q.status)}</div>
+    <div class="quote-bar card white">
+      <div class="seg" role="radiogroup" aria-label="Quote status">${Object.entries(QS).map(([k, l]) => `<button role="radio" aria-checked="${q.status === k}" class="${q.status === k ? 'on' : ''}" data-qstatus="${k}" ${locked ? 'disabled' : ''}>${l}</button>`).join('')}</div>
+      <div class="row-gap">
+        ${locked ? `<a class="btn outline" href="#/projects/${q.projectId}">${ico('arrow')}Open project</a>` : `<button class="btn outline" id="qedit">${ico('edit')}Edit</button><button class="btn primary" id="qconvert">${ico('check')}Accept & create project</button>`}
+        <button class="btn outline" id="qorder">${ico('file')}Purchase order</button>
+        <button class="btn outline" id="qprint">${ico('file')}Print</button>
+        <button class="btn outline" id="qdownload">${ico('download')}Download PDF</button>
+        <button class="icon-btn danger" id="qdel" title="Delete quote" aria-label="Delete quote">${ico('trash')}</button>
+      </div>
+    </div>
+    ${docChain({ quote: q, cur: q.id })}
+    ${!co.ice && !co.address ? `<p class="hint-bar">${ico('info')}<span>Add your company address, ICE and RC in <a href="#/settings">Settings</a> so they appear on the quote.</span></p>` : ''}
+    ${quoteDoc(q)}`;
   $$('[data-qstatus]', v).forEach(b => b.onclick = () => { if (b.dataset.qstatus !== q.status) busy(b, S.setQuoteStatus(q.id, b.dataset.qstatus), `Quote marked as ${QS[b.dataset.qstatus].toLowerCase()}.`); });
   $('#qprint', v).onclick = () => { document.body.classList.add('print-quote'); window.print(); };
+  $('#qdownload', v).onclick = e => downloadQuote(q, e.currentTarget);
   $('#qdel', v).onclick = () => confirmBox({ title: `Delete quote ${q.number}?`, text: locked ? 'The quote will be deleted. The project created from it is kept.' : 'The quote will be permanently deleted.', ok: 'Delete quote', run: () => S.removeQuote(q.id), done: () => { toast(`Quote ${q.number} deleted.`); location.hash = '#/clients'; } });
   const ed = $('#qedit', v); if (ed) ed.onclick = () => openQuoteEditor(q);
   $('#qorder', v).onclick = () => openOrderFromQuote(q);
@@ -1276,10 +1315,11 @@ async function downloadPdf(el, filename, btn) {
   if (btn) btn.disabled = true;
   try {
     const html2pdf = await loadPdfLib();
+    await Promise.all($$('img', el).map(i => { const x = new Image(); x.src = i.src; return x.decode().catch(() => {}); }));
     document.body.classList.add('pdf-export');   // light colours, no shadows, whatever the theme
     await html2pdf().set({ margin: [8, 8, 10, 8], filename, image: { type: 'jpeg', quality: 0.96 },
       html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.qd-signs', '.qd-sum'] } }).from(el).save();
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.qd-signs', '.qd-sum', '.qd-end'] } }).from(el).save();
     toast('PDF downloaded.');
   } catch (x) { toast(x.message || 'The PDF could not be created.', 'err'); }
   finally { document.body.classList.remove('pdf-export'); if (btn) btn.disabled = false; }
@@ -1306,17 +1346,101 @@ function viewPayments(v) {
 }
 
 /* ---------------- messages ---------------- */
+/* products asked for from the website (prices saved by the database on the day of the request) */
+const MS = S.MESSAGE_STATUS;
+const mspill = st => `<span class="status ms-${MS[st] ? st : 'new'}">${MS[st] || MS.new}</span>`;
+const itemsTotal = items => items.reduce((s, i) => s + (+i.total || 0), 0);
+const itemsSummary = items => items.length === 1 ? `${esc(items[0].name)} × ${+items[0].quantity || 0} · ${money(items[0].total)}` : `${items.length} products · ${money(itemsTotal(items))}`;
+function messageOrder(items) {
+  if (!items.length) return '';
+  const line = i => {
+    const hex = /^#[0-9a-f]{6}$/i.test(i.hex || '') ? `<i class="mo-dot" style="background:${i.hex}"></i>` : '';
+    return `<li><div class="mo-img">${i.image ? `<img src="${esc(assetSrc(i.image))}" alt="" onerror="this.remove()">` : ''}</div>
+      <div class="mo-main"><h3 translate="no">${esc(i.name)}</h3><p class="muted small"><span>${esc(i.category)}</span> · <span translate="no">${esc(i.sku)}</span></p>
+        <p class="mo-opts"><span class="mo-opt"><span class="muted">Colour</span> ${hex}<b>${esc(i.color)}</b></span><span class="mo-opt"><span class="muted">Quantity</span> <b>${+i.quantity || 0}</b></span><span class="mo-opt"><span class="muted">Unit price</span> <b>${money(i.unit_price)}</b></span></p></div>
+      <b class="mo-sum">${money(i.total)}</b></li>`;
+  };
+  return `<section class="msg-order"><p class="lbl">Products requested</p><ul>${items.map(line).join('')}</ul>
+    <p class="mo-total"><span>Estimated total</span><b>${money(itemsTotal(items))}</b></p>
+    <p class="muted small">Starting prices on the day of the request. Confirm the final price with the client.</p></section>`;
+}
+/* website request → numbered quote: choose the client and the VAT, then the PDF downloads */
+function openMessageQuote(msg, accept = false) {
+  const db = S.get(), co = db.company || {}, digits = s => String(s || '').replace(/[^0-9]/g, '').slice(-9);
+  const phone = digits(msg.phone), mail = (msg.email || '').toLowerCase();
+  const known = db.clients.find(c => phone.length === 9 && digits(c.phone) === phone) || db.clients.find(c => mail && (c.email || '').toLowerCase() === mail);
+  const total = incl => S.quoteTotals({ vat: true, items: msg.items.map(i => ({ qty: i.quantity, unit: incl ? Math.round(i.unit_price * 5 / 6) : i.unit_price })) }).total;
+  const seen = itemsTotal(msg.items), incl = total(true);
+  const m = openModal(`<form id="mqform" class="confirm mq-dialog" novalidate>
+    <h2>${accept ? 'Accept this request?' : 'Create the quote'}</h2>
+    ${accept ? '<p class="muted small">A quote and a project will be created. The total appears in the client’s billed and due amounts.</p>' : ''}
+    <p class="muted small">It gets the next quote number and is saved in Clients. You can edit it there and download it again.</p>
+    <label class="mq-field"><span>Client</span><select name="client"><option value="" translate="no">+ ${esc(msg.from)}</option>${db.clients.map(c => `<option value="${esc(c.id)}" translate="no" ${known?.id === c.id ? 'selected' : ''}>${esc(c.name)}${c.phone ? ' · ' + esc(c.phone) : ''}</option>`).join('')}</select></label>
+    <p class="muted small" id="mqhint"></p>
+    <fieldset class="mq-vat"><legend>Website prices</legend>
+      <label><input type="radio" name="vat" value="1" checked><span><b>VAT included</b><small>Same price the client saw</small></span><strong>${money(incl)}</strong></label>
+      <label><input type="radio" name="vat" value="0"><span><b>VAT not included</b><small>20% VAT is added</small></span><strong>${money(total(false))}</strong></label></fieldset>
+    ${incl !== seen ? `<p class="muted small"><span>Quote prices are rounded to whole MAD before VAT. Total the client saw:</span> <b>${money(seen)}</b></p>` : ''}
+    ${!co.address || !co.phone ? `<p class="hint-bar">${ico('info')}<span>Your company address or phone number is missing. Add it in <a href="#/settings" data-close>Settings</a> so it appears on the quote.</span></p>` : ''}
+    <p class="form-err" id="mqerr" role="alert"></p>
+    <div class="m-foot"><button type="button" class="btn outline" data-close>Cancel</button><button type="submit" class="btn primary">${accept ? `${ico('check')}Accept & create project` : `${ico('download')}Create and download`}</button></div></form>`);
+  const f = $('#mqform', m), hint = () => { $('#mqhint', m).textContent = f.client.value ? 'The quote is added to this existing client.' : 'A new client will be created from this request.'; };
+  f.client.onchange = hint; hint(); f.client.focus();
+  f.onsubmit = async e => {
+    e.preventDefault(); const btn = $('[type=submit]', f), err = $('#mqerr', m); if (btn.disabled) return;
+    btn.disabled = true; err.textContent = '';
+    try {
+      const choice = { clientId: f.client.value || null, pricesIncludeVat: f.vat.value === '1' };
+      if (accept) { await S.acceptMessage(msg.id, choice); closeModal(); toast('Request accepted: the project is created.'); return; }
+      const id = await S.createMessageQuote(msg.id, choice);
+      closeModal(); const q = S.quote(id); if (q) await downloadQuote(q);
+    } catch (x) {
+      if (x.message === 'auth') return;
+      // the quote was saved before the failure: its client and VAT can no longer be chosen here
+      if (accept && S.get().messages.find(y => y.id === msg.id)?.quoteId) { closeModal(); toast('The quote was created, but the request could not be fully accepted. Please try again.', 'err'); return; }
+      err.textContent = x.message; btn.disabled = false;
+    }
+  };
+}
+function acceptRequest(msg) {
+  const q = msg.quoteId ? S.quote(msg.quoteId) : null;
+  if (!q && msg.items.length) return openMessageQuote(msg, true);
+  confirmBox({ title: 'Accept this request?', danger: false, ok: 'Accept & create project',
+    text: `<span>The quote will be accepted and its project will be created. The total appears in the client’s billed and due amounts.</span><br><br><b translate="no">${esc(q.number)} · ${esc(S.client(q.clientId)?.name || '')}</b><br><b>${money(S.quoteTotals(q).total)}</b>`,
+    run: () => S.acceptMessage(msg.id), done: () => toast('Request accepted: the project is created.') });
+}
 function viewMessages(v) {
-  const db = S.get(), list = [...db.messages].sort((a, b) => b.date.localeCompare(a.date));
-  const sel = list.find(x => x.id === ui.msg) || list[0];
+  const db = S.get(), st = MS[ui.mst] ? ui.mst : '';
+  const every = [...db.messages].sort((a, b) => String(b.createdAt || b.date).localeCompare(String(a.createdAt || a.date)));   // newest first
+  const list = every.filter(x => !st || x.status === st);
+  // the open message stays open after its status changes, even if the filter now hides it in the list
+  const sel = every.find(x => x.id === ui.msg) || list[0];
+  if (sel) ui.msg = sel.id;
+  const quote = sel?.quoteId ? S.quote(sel.quoteId) : null, proj = quote?.projectId ? S.project(quote.projectId) : null;
+  const canProject = !!sel && !proj && !!(quote || sel.items.length);
   if (sel && !sel.read) { setTimeout(() => S.markRead(sel.id).catch(() => {}), 400); }
-  v.innerHTML = `${titleRow('Messages', `<span class="chip"><i class="live"></i>${list.filter(x => !x.read).length} unread</span>`)}
+  v.innerHTML = `${titleRow('Messages', `<span class="chip"><i class="live"></i>${every.filter(x => !x.read).length} unread</span>`)}
+    <div class="seg msg-filter" role="group" aria-label="Filter by status">${[['', 'All'], ...Object.entries(MS)].map(([k, l]) => `<button aria-pressed="${st === k}" class="${st === k ? 'on' : ''}" data-mfilter="${k}"><span>${l}</span> <b>${k ? every.filter(x => x.status === k).length : every.length}</b></button>`).join('')}</div>
     <section class="inbox">
-      <div class="card white inbox-list">${list.map(x => `<button class="msg ${x.read ? '' : 'unread'} ${sel && x.id === sel.id ? 'on' : ''}" data-msg="${x.id}"><span class="cc-av sm">${esc(initials(x.from))}</span><span class="msg-t"><b>${esc(x.from)}</b><span>${esc(x.subject)}</span></span><time>${fdate(x.date)}</time></button>`).join('')}</div>
-      ${sel ? `<article class="card white inbox-read"><p class="lbl">${fdate(sel.date)}</p><h2>${esc(sel.subject)}</h2><p class="muted">${esc(sel.from)} · <a href="mailto:${esc(sel.email)}">${esc(sel.email)}</a></p><hr class="dash"><p class="msg-body">${esc(sel.body)}</p>
-        <div class="row-gap"><a class="btn primary" href="mailto:${esc(sel.email)}?subject=${encodeURIComponent('Re: ' + sel.subject)}">${ico('mail')}Reply by email</a><button class="btn outline" id="unread">Mark as unread</button></div></article>` : ''}
+      <div class="card white inbox-list">${list.map(x => `<button class="msg ${x.read ? '' : 'unread'} ${sel && x.id === sel.id ? 'on' : ''}" data-msg="${x.id}"><span class="cc-av sm">${esc(initials(x.from))}</span><span class="msg-t"><b>${esc(x.from)}</b>${x.items.length ? `<span ${x.items.length === 1 ? 'translate="no"' : ''}>${itemsSummary(x.items)}</span>` : `<span>${esc(x.subject)}</span>`}</span><span class="msg-side"><time>${fdate(x.date)}</time>${mspill(x.status)}</span></button>`).join('') || `<p class="empty">${st ? 'No request with this status.' : 'No messages yet. Requests sent from the website appear here.'}</p>`}</div>
+      ${sel ? `<article class="card white inbox-read"><p class="lbl">${fdate(sel.date)}</p><h2>${esc(sel.subject)}</h2><p class="muted">${[esc(sel.from), sel.phone && `<a href="tel:${esc(sel.phone.replace(/[^0-9+]/g, ''))}">${esc(sel.phone)}</a>`, sel.email && `<a href="mailto:${esc(sel.email)}">${esc(sel.email)}</a>`, sel.city && `<span>${esc(sel.city)}</span>`].filter(Boolean).join(' · ')}</p>
+        <div class="msg-status"><p class="lbl" id="msl">Request status</p><div class="seg" role="radiogroup" aria-labelledby="msl">${Object.entries(MS).map(([k, l]) => `<button role="radio" aria-checked="${sel.status === k}" class="${sel.status === k ? 'on' : ''}" data-mstatus="${k}">${l}</button>`).join('')}</div></div>
+        ${sel.status === 'accepted' && canProject ? `<div class="hint-bar msg-noproject">${ico('info')}<span>This request is accepted, but it has no project yet, so it does not count in the client’s amounts.</span><button class="btn primary" id="mproject">${ico('plus')}Create project</button></div>` : ''}
+        <hr class="dash">${messageOrder(sel.items)}${sel.body ? `<p class="msg-body" style="white-space:pre-line">${esc(sel.body)}</p>` : ''}
+        <div class="row-gap">${proj ? `<a class="btn outline" href="#/projects/${esc(proj.id)}">${ico('arrow')}<span>Open project</span> <span translate="no">${esc(proj.ref)}</span></a>` : ''}${sel.items.length ? `<button class="btn ${sel.status === 'accepted' && canProject ? 'outline' : 'primary'}" id="mquote">${ico('download')}Download quote (PDF)</button>` : ''}${quote ? `<a class="btn outline" href="#/clients/quote/${esc(quote.id)}">${ico('file')}<span translate="no">${esc(quote.number)}</span></a>` : ''}${sel.phone ? `<a class="btn ${sel.items.length ? 'outline' : 'primary'}" href="tel:${esc(sel.phone.replace(/[^0-9+]/g, ''))}">${ico('phone')}Call</a>` : ''}${sel.email ? `<a class="btn ${sel.phone || sel.items.length ? 'outline' : 'primary'}" href="mailto:${esc(sel.email)}?subject=${encodeURIComponent('Re: ' + sel.subject)}">${ico('mail')}Reply by email</a>` : ''}<button class="btn outline" id="unread">Mark as unread</button></div></article>` : ''}
     </section>`;
+  $$('[data-mfilter]', v).forEach(b => b.onclick = () => { ui.mst = b.dataset.mfilter; ui.msg = null; viewMessages(v); $('.msg-filter .on', v)?.focus(); });
+  $$('[data-mstatus]', v).forEach(b => b.onclick = () => {
+    const to = b.dataset.mstatus; if (to === sel.status) return;
+    if (to === 'accepted' && canProject) return acceptRequest(sel);
+    if (sel.status === 'accepted' && proj) return confirmBox({ title: 'Change the status?', danger: false, ok: 'Change status',
+      text: '<span>The project, the quote and the client’s amounts are kept. Only the status of this request changes.</span>',
+      run: () => S.setMessageStatus(sel.id, to), done: () => toast('Status updated.') });
+    busy(b, S.setMessageStatus(sel.id, to), 'Status updated.');
+  });
+  const mp = $('#mproject', v); if (mp) mp.onclick = () => acceptRequest(sel);
   $$('[data-msg]', v).forEach(b => b.onclick = () => { ui.msg = b.dataset.msg; viewMessages(v); if (innerWidth < 760) $('.inbox-read')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const mq = $('#mquote', v); if (mq) mq.onclick = () => quote ? downloadQuote(quote, mq) : openMessageQuote(sel);
   const u = $('#unread', v); if (u) u.onclick = () => { ui.msg = sel.id; busy(u, S.markRead(sel.id, false), 'Marked as unread.'); };
 }
 

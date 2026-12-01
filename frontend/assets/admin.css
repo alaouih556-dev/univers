@@ -375,7 +375,7 @@ td.due{font-weight:800}
 .bal .gold-amount{font-size:16px}
 section.card+section.card{margin-top:18px}
 .inbox{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:18px;align-items:start}
-.inbox-list{padding:8px;display:grid;gap:2px}
+.inbox-list{padding:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .msg{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:16px;background:none;text-align:left;cursor:pointer}
 .msg:hover{background:var(--soft)}
 .msg.on{background:var(--sable);color:var(--vert)}
@@ -384,6 +384,26 @@ section.card+section.card{margin-top:18px}
 .msg-t span{font-size:13px;color:var(--muted)}
 .msg.on .msg-t span{color:rgba(47,79,70,.75)}
 .msg time{font-size:12px;color:var(--muted);flex:none}
+.msg.on time{color:rgba(47,79,70,.85)}
+.msg-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.msg-side .status{height:22px;padding:0 9px;font-size:11.5px}
+.msg-filter{margin:0 0 18px}.msg-filter b{font-size:12.5px;opacity:.8}
+.msg-status{margin:16px 0 0}.msg-status .lbl{margin:0 0 8px}
+.ms-new{background:#E3C45A;color:#1F3530}.ms-in_progress{background:#A8C7B0;color:#1F3530}.ms-quote_sent{background:#D9E3F0;color:#1E3550}
+.ms-accepted{background:#1F3530;color:#F9F7F2}.ms-declined{background:#F3D5CF;color:#7A2318}
+.msg-order{margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--soft)}
+.msg-order ul{list-style:none;margin:0;padding:0}
+.msg-order li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.msg-order p{margin:0}
+.mo-img{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--bg)}
+.mo-img img{width:100%;height:100%;object-fit:cover;display:block}
+.mo-main h3{font-size:17px;margin:0;overflow-wrap:anywhere}
+.mo-opts{display:flex;flex-wrap:wrap;gap:4px 18px;padding-top:8px}
+.mo-opt{display:inline-flex;align-items:center;gap:6px}
+.mo-sum{white-space:nowrap}
+.mo-total{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0 6px;font-size:18px;font-weight:700}
+.mo-dot{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);flex:none}
+@media (max-width:760px){.msg-order li{grid-template-columns:76px minmax(0,1fr)}.mo-sum{grid-column:2}}
 .msg.unread b::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--or);margin-left:8px;vertical-align:middle}
 .inbox-read h2{font-size:24px;margin:6px 0}
 .msg-body{font-size:16px;line-height:1.65;margin:0 0 22px}
@@ -874,3 +894,43 @@ body.pdf-export .quote-doc{border:0!important;box-shadow:none!important;border-r
   .back-link{padding:8px 0}
   .doc-chain a{padding:3px 0;display:inline-block}
 }
+
+/* ---------- quote from a website request ---------- */
+.mq-dialog{text-align:left}.mq-dialog h2{margin-bottom:4px}
+.mq-field{display:grid;gap:6px;margin:16px 0 6px;font-weight:700}
+.mq-field select{height:46px;width:100%;min-width:0;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-size:16px}
+.mq-field option{background:var(--card);color:var(--text)}
+.mq-vat{border:0;margin:16px 0 10px;padding:0;display:grid;gap:8px;min-width:0}.mq-vat legend{font-weight:700;padding:0;margin-bottom:8px}
+.mq-vat label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer}
+.mq-vat label:has(:checked){border-color:var(--text)}.mq-vat label:has(:focus-visible){outline:2px solid var(--or);outline-offset:2px}
+.mq-vat span{display:grid}.mq-vat small{color:var(--muted);font-size:13px}.mq-vat strong{white-space:nowrap}
+.inbox-read .row-gap{flex-wrap:wrap}
+
+/* PDFs always use the A4 layout, even when downloaded from a phone */
+@media screen and (max-width:760px){
+  body.pdf-export .quote-doc{font-size:14px}
+  body.pdf-export .qd-parties{grid-template-columns:1fr 1fr}
+  body.pdf-export .qd-sum{grid-template-columns:1fr 320px}
+  body.pdf-export .qd-sign{grid-template-columns:1fr 280px}
+  body.pdf-export .qd-signs{grid-template-columns:1fr 1fr}
+  body.pdf-export .qd-title{text-align:right}body.pdf-export .qd-title h2{font-size:30px}
+  body.pdf-export .qd-co img{height:86px}body.pdf-export .qd-img{width:84px;height:64px}
+  body.pdf-export .qd-table{display:table;font-size:inherit}
+  body.pdf-export .qd-table thead{display:table-header-group}body.pdf-export .qd-table tbody{display:table-row-group}body.pdf-export .qd-table tfoot{display:table-footer-group}
+  body.pdf-export .qd-table tbody tr,body.pdf-export .qd-table tfoot tr{display:table-row;padding:0;border:0}
+  body.pdf-export .qd-table th,body.pdf-export .qd-table tbody td,body.pdf-export .qd-table tfoot td{display:table-cell;padding:10px 12px}
+  body.pdf-export .qd-table tbody td{border-bottom:1px solid #E9DDC8}
+  body.pdf-export .qd-table tbody td::before{content:none}
+  body.pdf-export .qd-table tbody td.num{text-align:right!important;white-space:nowrap}
+}
+
+/* devis PDF: the page already has margins; signature and footer stay together on one page */
+.qd-end{break-inside:avoid;page-break-inside:avoid}
+body.pdf-export .devis-doc{padding:6px 10px!important}
+body.pdf-export .devis-doc .qd-head{padding-bottom:14px}
+body.pdf-export .devis-doc .qd-parties{margin:14px 0}
+body.pdf-export .devis-doc .qd-sign{margin-top:14px}
+body.pdf-export .devis-doc .qd-box{height:90px}
+body.pdf-export .devis-doc .qd-foot{margin-top:14px;padding-top:8px}
+
+.msg-noproject{align-items:center;flex-wrap:wrap;margin:14px 0}.msg-noproject>span{flex:1 1 220px}.msg-noproject .i{margin-top:0}

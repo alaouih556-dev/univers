@@ -36,7 +36,7 @@ const mapProject = p => ({
   events: (p.project_events || []).sort((a, b) => a.date.localeCompare(b.date) || a.created_at.localeCompare(b.created_at)).map(e => ({ id: e.id, date: e.date, type: e.type, status: e.status, text: e.text, at: e.created_at }))
 });
 const mapPayment = x => ({ id: x.id, projectId: x.project_id, date: x.date, amount: x.amount, label: x.label, method: x.method });
-const mapMessage = m => ({ id: m.id, from: m.from_name, email: m.email, subject: m.subject, body: m.body, date: m.date, read: m.read, sample: m.sample });
+const mapMessage = m => ({ id: m.id, from: m.from_name, email: m.email, phone: m.phone || '', city: m.city || '', items: Array.isArray(m.items) && m.items.length ? m.items : m.item ? [m.item] : [], status: m.status || 'new', createdAt: m.created_at, quoteId: m.quote_id || null, subject: m.subject, body: m.body, date: m.date, read: m.read, sample: m.sample });
 const mapItems = rows => (rows || []).sort((a, b) => a.sort - b.sort).map(i => ({ id: i.id, label: i.label, qty: +i.qty, unit: i.unit, productSlug: i.product_slug || '', image: i.image || '', description: i.description || '', material: i.material || '', dimensions: i.dimensions || '', color: i.color || '' }));
 const mapQuote = q => ({
   id: q.id, number: q.number, clientId: q.client_id, date: q.date, validDays: q.valid_days, title: q.title, type: q.type, status: q.status,
@@ -70,7 +70,7 @@ async function getAll(token) {
     rest('clients?select=*&order=name', o),
     rest('projects?select=*,project_pieces(*),project_events(*)&order=start_date.desc', o),
     rest('payments?select=*&order=date,created_at', o),
-    rest('messages?select=*&order=date.desc', o),
+    rest('messages?select=*&order=created_at.desc', o),
     rest('quotes?select=*,quote_items(*)&order=date.desc,number.desc', o),
     rest('revenue_history?select=*', o),
     rest('company?select=*&id=eq.1', o),
@@ -137,6 +137,26 @@ async function addNote(token, pid, { text } = {}) {
   await rest('project_events', { token, method: 'POST', body: { project_id: pid, type: 'note', text } });
 }
 
+/* numbered quote from a website request: one database step (see backend/supabase/message_quotes.sql) */
+async function createMessageQuote(token, mid, { clientId, pricesIncludeVat } = {}) {
+  if (typeof pricesIncludeVat !== 'boolean') throw new ApiError(400, 'Choose whether the website prices include VAT.');
+  return rest('rpc/create_message_quote', { token, method: 'POST', body: { p_message: id(mid), p_client: clientId ? id(clientId) : null, p_prices_include_vat: pricesIncludeVat } })
+    .catch(e => {
+      if (e.duplicate) throw new ApiError(409, 'A client with this name already exists. Choose it in the list, or rename it first in Clients.');
+      if (/no_products/.test(e.message)) throw new ApiError(400, 'This request has no products.');
+      if (/message_not_found/.test(e.message)) throw new ApiError(404, 'Not found.');
+      if (/client_not_found/.test(e.message)) throw new ApiError(400, 'Choose a client.');
+      if (/schema cache|could not find/i.test(e.message)) throw new ApiError(503, 'The database needs an update: run backend/supabase/message_quotes.sql in Supabase.');
+      throw e;
+    });
+}
+const MESSAGE_STATUS = ['new', 'in_progress', 'quote_sent', 'accepted', 'declined'];
+async function setMessageStatus(token, mid, { status } = {}) {
+  if (!MESSAGE_STATUS.includes(status)) throw new ApiError(400, 'Unknown status.');
+  const rows = await rest(`messages?id=eq.${id(mid)}`, { token, method: 'PATCH', body: { status }, headers: ret })
+    .catch(e => { if (/status|schema cache/i.test(e.message)) throw new ApiError(503, 'The database needs an update: run backend/supabase/contact.sql in Supabase.'); throw e; });
+  if (!rows?.length) throw new ApiError(404, 'Not found.');
+}
 const markRead = (token, mid, { read = true } = {}) => rest(`messages?id=eq.${id(mid)}`, { token, method: 'PATCH', body: { read: !!read } });
 
 /* ---------------- clients ---------------- */
@@ -207,8 +227,51 @@ async function setQuoteStatus(token, qid, { status } = {}) {
   if (!QUOTE_STATUS.includes(status)) throw new ApiError(400, 'Unknown status.');
   await rest(`quotes?id=eq.${id(qid)}`, { token, method: 'PATCH', body: { status } });
 }
-const removeQuote = (token, qid) => rest(`quotes?id=eq.${id(qid)}`, { token, method: 'DELETE' });
-const convertQuote = (token, qid) => rest('rpc/convert_quote', { token, method: 'POST', body: { quote_id: id(qid) } });   // returns the new project id
+async function removeQuote(token, qid) {
+  qid = id(qid);
+  const [q] = await rest(`quotes?select=project_id&id=eq.${qid}`, { token });
+  // this quote is the only link between a website request and its project: without it, the request could create a second project
+  if (q?.project_id && (await rest(`messages?select=id&quote_id=eq.${qid}`, { token })).length)
+    throw new ApiError(400, 'This quote links a website request to its project, so it cannot be deleted.');
+  return rest(`quotes?id=eq.${qid}`, { token, method: 'DELETE' });
+}
+/* accepted quote → project. The database does it in one step, and gives back the same project if it already exists. */
+const convertQuote = (token, qid) => rest('rpc/convert_quote', { token, method: 'POST', body: { quote_id: id(qid) } });
+/* from the quote page: the website request it comes from (if any) becomes "accepted" too */
+async function acceptQuote(token, qid) {
+  const projectId = await convertQuote(token, qid);
+  await rest(`messages?quote_id=eq.${id(qid)}`, { token, method: 'PATCH', body: { status: 'accepted' } })
+    .catch(e => console.error('Quote accepted, but its website request was not updated:', e.message));
+  return projectId;
+}
+/* website request accepted: quote (created if needed) → project → status last. Each step can be repeated safely,
+ * so trying again after a failure never creates a second quote or project. */
+async function acceptMessage(token, mid, data = {}) {
+  mid = id(mid);
+  const [m] = await rest(`messages?select=*&id=eq.${mid}`, { token });
+  if (!m) throw new ApiError(404, 'Not found.');
+  const quoteId = m.quote_id || (mapMessage(m).items.length ? await createMessageQuote(token, mid, data) : null);
+  const projectId = quoteId ? await convertQuote(token, quoteId) : null;   // a message without products only changes status
+  await setMessageStatus(token, mid, { status: 'accepted' });
+  return { quoteId, projectId };
+}
+async function addProject(token, data = {}) {
+  const title = clean(data.title, 140), price = String(data.totalPrice ?? '').trim(), total = Number(price);
+  if (!title) throw new ApiError(400, 'Enter the project name.');
+  if (!data.clientId) throw new ApiError(400, 'Choose a client.');
+  if (!Number.isInteger(total) || total < 1 || total > 100000000) throw new ApiError(400, 'Enter a valid total price.');
+  if (!isDate(data.startDate) || !isDate(data.deliveryDate)) throw new ApiError(400, 'Enter a valid date.');
+  if (data.deliveryDate < data.startDate) throw new ApiError(400, 'The delivery date must be after the start date.');
+  const cid = id(data.clientId);
+  await clientExists(token, cid);
+  const [p] = await rest('projects', { token, method: 'POST', headers: ret, body: {
+    title, client_id: cid, type: TYPES.includes(data.type) ? data.type : 'custom', description: cleanText(data.description, 4000),
+    start_date: data.startDate, delivery_date: data.deliveryDate, total_price: total } });   // reference LUX-P… set by the database
+  // the project is saved: a missing timeline line must not look like a failure (trying again would create it twice)
+  await rest('project_events', { token, method: 'POST', body: { project_id: p.id, type: 'status', status: 'started', text: `Project created (${fmtMAD(total)}).` } })
+    .catch(e => console.error('Project created, but its first timeline entry was not saved:', e.message));
+  return p.id;
+}
 
 /* ---------------- purchase orders (bons de commande) ----------------
  * Confirms what the client actually orders. It can start from a quote and then be changed freely
@@ -468,8 +531,8 @@ async function removeSampleData(token) {
 }
 
 module.exports = {
-  getAll, updateStatus, toggleStep, addPayment, addNote, markRead,
-  addClient, updateClient, removeClient, saveQuote, setQuoteStatus, removeQuote, convertQuote,
+  getAll, updateStatus, toggleStep, addPayment, addNote, markRead, setMessageStatus, createMessageQuote,
+  addClient, updateClient, removeClient, saveQuote, setQuoteStatus, removeQuote, acceptQuote, acceptMessage, addProject,
   saveOrder, setOrderStatus, removeOrder, saveDelivery, setDeliveryStatus, removeDelivery, saveReceipt, setReceiptStatus, removeReceipt, createInvoice,
   saveCompany, removeSampleData
 };

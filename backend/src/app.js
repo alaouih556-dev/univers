@@ -3,6 +3,8 @@
  *
  *   GET    /api/health
  *   GET    /api/catalog                         public website catalogue
+ *   POST   /api/quote-requests                  public quote-request / contact form, with the basket
+ *   POST   /api/messages                        same (older copies of the website script)
  *   POST   /api/auth/login | /refresh | /logout
  *   GET    /api/auth/me                          (admin)
  *   PUT    /api/auth/password                    (admin)
@@ -28,6 +30,7 @@ const { ApiError } = require('./supabase');
 const auth = require('./auth');
 const catalog = require('./catalog');
 const admin = require('./admin');
+const contact = require('./contact');
 
 const MAX_BODY = 8 * 1024 * 1024;   // product photos are sent as base64 (max 5 MB)
 
@@ -35,6 +38,9 @@ const MAX_BODY = 8 * 1024 * 1024;   // product photos are sent as base64 (max 5 
 const routes = [
   ['GET', '/health', () => ({ ok: true })],
   ['GET', '/catalog', async ({ res }) => { const { data, source } = await catalog.publicCatalog(); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300'); res.setHeader('X-Catalog-Source', source); return data; }],
+
+  ['POST', '/quote-requests', ({ req, body }) => contact.sendMessage(req, body), { maxBody: 20 * 1024 }],
+  ['POST', '/messages', ({ req, body }) => contact.sendMessage(req, body), { maxBody: 20 * 1024 }],
 
   ['POST', '/auth/login', ({ body }) => auth.login(body)],
   ['POST', '/auth/refresh', ({ body }) => auth.refresh(body)],
@@ -47,6 +53,10 @@ const routes = [
   ['POST', '/admin/projects/:id/steps/:key', ({ token, p }) => admin.toggleStep(token, p.id, p.key), { admin: true }],
   ['POST', '/admin/projects/:id/payments', ({ token, p, body }) => admin.addPayment(token, p.id, body), { admin: true }],
   ['POST', '/admin/projects/:id/notes', ({ token, p, body }) => admin.addNote(token, p.id, body), { admin: true }],
+  ['POST', '/admin/projects', ({ token, body }) => admin.addProject(token, body).then(id => ({ id })), { admin: true }],
+  ['POST', '/admin/messages/:id/accept', ({ token, p, body }) => admin.acceptMessage(token, p.id, body), { admin: true }],
+  ['POST', '/admin/messages/:id/quote', ({ token, p, body }) => admin.createMessageQuote(token, p.id, body).then(id => ({ id })), { admin: true }],
+  ['PATCH', '/admin/messages/:id/status', ({ token, p, body }) => admin.setMessageStatus(token, p.id, body), { admin: true }],
   ['PATCH', '/admin/messages/:id', ({ token, p, body }) => admin.markRead(token, p.id, body), { admin: true }],
   ['POST', '/admin/clients', ({ token, body }) => admin.addClient(token, body), { admin: true }],
   ['PATCH', '/admin/clients/:id', ({ token, p, body }) => admin.updateClient(token, p.id, body), { admin: true }],
@@ -55,7 +65,7 @@ const routes = [
   ['PUT', '/admin/quotes/:id', ({ token, p, body }) => admin.saveQuote(token, p.id, body).then(id => ({ id })), { admin: true }],
   ['PATCH', '/admin/quotes/:id/status', ({ token, p, body }) => admin.setQuoteStatus(token, p.id, body), { admin: true }],
   ['DELETE', '/admin/quotes/:id', ({ token, p }) => admin.removeQuote(token, p.id), { admin: true }],
-  ['POST', '/admin/quotes/:id/convert', ({ token, p }) => admin.convertQuote(token, p.id).then(id => ({ projectId: id })), { admin: true }],
+  ['POST', '/admin/quotes/:id/convert', ({ token, p }) => admin.acceptQuote(token, p.id).then(id => ({ projectId: id })), { admin: true }],
   ['POST', '/admin/orders', ({ token, body }) => admin.saveOrder(token, null, body).then(id => ({ id })), { admin: true }],
   ['PUT', '/admin/orders/:id', ({ token, p, body }) => admin.saveOrder(token, p.id, body).then(id => ({ id })), { admin: true }],
   ['PATCH', '/admin/orders/:id/status', ({ token, p, body }) => admin.setOrderStatus(token, p.id, body), { admin: true }],
@@ -85,11 +95,12 @@ const routes = [
   return { method, re, keys, fn, ...opts };
 });
 
-function readBody(req) {
+function readBody(req, max = MAX_BODY) {
+  if (+req.headers['content-length'] > max) return Promise.reject(new ApiError(413, 'The request is too large.'));
   if (req.body !== undefined) return Promise.resolve(typeof req.body === 'string' ? (req.body ? JSON.parse(req.body) : {}) : req.body || {});   // Vercel parses JSON already
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size > MAX_BODY) { reject(new ApiError(413, 'The request is too large.')); req.destroy(); } else chunks.push(c); });
+    req.on('data', c => { size += c.length; if (size > max) { reject(new ApiError(413, 'The request is too large.')); req.destroy(); } else chunks.push(c); });
     req.on('end', () => { try { const s = Buffer.concat(chunks).toString('utf8'); resolve(s ? JSON.parse(s) : {}); } catch { reject(new ApiError(400, 'Invalid JSON.')); } });
     req.on('error', reject);
   });
@@ -122,7 +133,7 @@ async function handler(req, res) {
     const m = route.re.exec(path);
     const p = Object.fromEntries(route.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
     const token = (/^Bearer\s+(.+)$/i.exec(req.headers.authorization || '') || [])[1] || '';
-    const body = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) ? await readBody(req) : {};
+    const body = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) ? await readBody(req, route.maxBody) : {};
     const user = route.admin ? await auth.requireAdmin(token) : null;
     const out = await route.fn({ req, res, p, token, body, user });
     sendJSON(res, 200, out === undefined || out === null ? { ok: true } : out);
