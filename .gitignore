@@ -5,3 +5,5 @@ backend/.admin.json
 node_modules/
 .env
 .env.*
+# source pictures: never commit (includes other companies' photos)
+/frontend/assets/Sofas_duplicates_without_omnikit/

@@ -1,0 +1,443 @@
+[
+  {
+    "slug": "canapes-ourika",
+    "name": "Ourika",
+    "category": "canapes",
+    "price": 14900,
+    "material": "Lin texturé et noyer",
+    "color": "Ivoire",
+    "description": "Canapé asymétrique à extrémité ouverte, dossier sculpté et piètement en noyer.",
+    "imageFile": "canapes-ourika-v2.webp",
+    "imageApproved": true,
+    "typeReferenceOnly": [
+      1,
+      36
+    ],
+    "imagePrompt": "Asymmetrical daybed sofa upholstered in ivory textured linen, one long flat seat cushion, a single smooth backrest behind only the left two thirds, higher and rounded on the left and sloping down to the right, one rounded bolster arm on the left side only, the right third is a bare open seat like a bench with no arm and no backrest, solid walnut platform base with rounded corners on two wide walnut supports. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-asilah",
+    "name": "Asilah",
+    "category": "canapes",
+    "price": 9900,
+    "material": "Laine mélangée et chêne",
+    "color": "Gris perle",
+    "description": "Canapé deux places compact aux accoudoirs fins gainés de tissu.",
+    "imageFile": "canapes-asilah.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      35
+    ],
+    "imagePrompt": "Compact two-seat sofa, slim outward-leaning arms, one-piece bench seat, softly scalloped low back, four conical oak legs, pearl grey wool blend. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-anfa",
+    "name": "Anfa",
+    "category": "canapes",
+    "price": 13500,
+    "material": "Tissu chiné et laiton brossé",
+    "color": "Grège",
+    "description": "Canapé trois places aux lignes nettes, rehaussé d’un fin détail en laiton.",
+    "imageFile": "canapes-anfa.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      3
+    ],
+    "imagePrompt": "Three-seat sofa, back higher in the centre and tapering to the sides, thin wing arms, single bench seat, small brushed brass vertical inlay on each arm front, greige melange fabric. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-oualidia",
+    "name": "Oualidia",
+    "category": "canapes",
+    "price": 22900,
+    "material": "Lin lavé et frêne",
+    "color": "Blanc cassé",
+    "description": "Grand canapé d’angle familial avec méridienne arrondie.",
+    "imageFile": "canapes-oualidia.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      2
+    ],
+    "imagePrompt": "Corner sofa with a rounded teardrop chaise, continuous sloped back, exposed pale ash band wrapping the base, off-white washed linen. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-skoura",
+    "name": "Skoura",
+    "category": "canapes",
+    "price": 12900,
+    "material": "Velours côtelé",
+    "color": "Sable",
+    "description": "Canapé trois places en velours côtelé, au confort enveloppant.",
+    "imageFile": "canapes-skoura.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      4
+    ],
+    "imagePrompt": "Three-seat sofa in wide sand corduroy running horizontally, gently arched back, arms shaped like half-moons, one long seat cushion, hidden base. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-zagora",
+    "name": "Zagora",
+    "category": "canapes",
+    "price": 23900,
+    "material": "Velours côtelé",
+    "color": "Miel",
+    "description": "Canapé modulable avec méridienne, pensé pour les grands salons.",
+    "imageFile": "canapes-zagora.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      5
+    ],
+    "imagePrompt": "Modular chaise sofa made of three trapezoid modules fanning slightly outward, low angled backs, honey fine corduroy, dark stained wood feet visible only at the corners. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-imlil",
+    "name": "Imlil",
+    "category": "canapes",
+    "price": 11900,
+    "material": "Velours de coton et chêne",
+    "color": "Vert sauge",
+    "description": "Canapé deux places bas, posé sur une structure apparente en chêne.",
+    "imageFile": "canapes-imlil.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      7
+    ],
+    "imagePrompt": "Low two-seat sofa, oak frame with rounded cane side panels, one seat cushion, two cylindrical back cushions, sage cotton velvet. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-toubkal",
+    "name": "Toubkal",
+    "category": "canapes",
+    "price": 14900,
+    "material": "Velours de coton et noyer",
+    "color": "Vert olive",
+    "description": "Canapé trois places à structure en noyer et dossier incliné.",
+    "imageFile": "canapes-toubkal.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      11
+    ],
+    "imagePrompt": "Three-seat sofa, walnut frame with curved spindle back visible behind, pitched back cushions, rounded solid wood armrests, olive cotton velvet. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-tafraout",
+    "name": "Tafraout",
+    "category": "canapes",
+    "price": 24900,
+    "material": "Velours de coton et bois foncé",
+    "color": "Vert mousse",
+    "description": "Composition d’angle basse avec tablette en bois intégrée.",
+    "imageFile": "canapes-tafraout.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      32,
+      34
+    ],
+    "imagePrompt": "Low corner sofa with a quarter-circle corner seat, round dark wood side table integrated at one end, sloped bolster backs, moss green cotton velvet. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-agdal",
+    "name": "Agdal",
+    "category": "canapes",
+    "price": 12500,
+    "material": "Tissu tissé",
+    "color": "Gris anthracite",
+    "description": "Canapé trois places contemporain aux volumes doux.",
+    "imageFile": "canapes-agdal.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      8,
+      9
+    ],
+    "imagePrompt": "Three-seat sofa, soft trapezoid side profile, arms lower at the front than the back, three slim back cushions, charcoal woven fabric, recessed base. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-larache",
+    "name": "Larache",
+    "category": "canapes",
+    "price": 14500,
+    "material": "Bouclette",
+    "color": "Écru",
+    "description": "Canapé sculptural en bouclette, au dossier asymétrique.",
+    "imageFile": "canapes-larache.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      12,
+      26
+    ],
+    "imagePrompt": "Sculptural ecru boucle sofa, asymmetrical back with a single high rounded peak on the left descending to a low right arm, pebble-shaped seat, small dark wood feet. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-essaouira",
+    "name": "Essaouira",
+    "category": "canapes",
+    "price": 14900,
+    "material": "Lin, noyer et cannage",
+    "color": "Beige lin",
+    "description": "Canapé trois places associant lin, noyer et cannage.",
+    "imageFile": "canapes-essaouira.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      14,
+      33
+    ],
+    "imagePrompt": "Three-seat sofa, walnut frame with woven cane curved ends, loose linen-beige back cushions, two seat cushions, tapered turned walnut legs. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-merzouga",
+    "name": "Merzouga",
+    "category": "canapes",
+    "price": 25900,
+    "material": "Velours mat",
+    "color": "Ocre",
+    "description": "Grand canapé courbe inspiré du mouvement des dunes.",
+    "imageFile": "canapes-merzouga.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      15,
+      30
+    ],
+    "imagePrompt": "Large curved sofa in ochre matte velvet, the backrest is one single smooth taut upholstered surface like a sand dune, its top edge flowing in two soft uneven waves, completely plain back without any vertical seams, tufting, channels or pleats, one continuous seat cushion, hidden dark wooden plinth, all fabric and wood. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-dades",
+    "name": "Dadès",
+    "category": "canapes",
+    "price": 21900,
+    "material": "Laine bouclée",
+    "color": "Crème",
+    "description": "Canapé modulable à extrémité ouverte, aux formes organiques.",
+    "imageFile": "canapes-dades.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      27
+    ],
+    "imagePrompt": "Modular open-ended sofa of three smooth river-stone shaped seats with no tufting or channels, two separate curved leaf-shaped backs, cream curly wool. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-dakhla",
+    "name": "Dakhla",
+    "category": "canapes",
+    "price": 25500,
+    "material": "Tissu déperlant et noyer",
+    "color": "Blanc",
+    "description": "Canapé d’angle épuré avec plateau en noyer intégré.",
+    "imageFile": "canapes-dakhla.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      28
+    ],
+    "imagePrompt": "White performance fabric corner sofa, boat-shaped curved outer back, thin walnut shelf running along the back, low continuous seat, recessed feet. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-ifrane",
+    "name": "Ifrane",
+    "category": "canapes",
+    "price": 12900,
+    "material": "Tissu doux et métal noir",
+    "color": "Gris clair",
+    "description": "Canapé trois places léger, sur un piètement fin en métal.",
+    "imageFile": "canapes-ifrane.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      31
+    ],
+    "imagePrompt": "Three-seat light grey sofa, arms rolled inward, gently curved bench seat, slim black metal sled base. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-azrou",
+    "name": "Azrou",
+    "category": "canapes",
+    "price": 25900,
+    "material": "Velours",
+    "color": "Vert forêt",
+    "description": "Grande composition modulable en velours pour un salon convivial.",
+    "imageFile": "canapes-azrou.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      29
+    ],
+    "imagePrompt": "Large modular forest green velvet sectional, smooth faceted outer back with broad diagonal seams, low rounded arm ends, matching pouf, dark wood feet. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-menara",
+    "name": "Ménara",
+    "category": "canapes",
+    "price": 14500,
+    "material": "Velours",
+    "color": "Vert émeraude",
+    "description": "Canapé trois places en velours émeraude, inspiré des jardins.",
+    "imageFile": "canapes-menara.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      17
+    ],
+    "imagePrompt": "Three-seat emerald velvet sofa, back formed by three overlapping petal shapes of different heights, slim arms, dark wood plinth. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-sale",
+    "name": "Salé",
+    "category": "canapes",
+    "price": 13900,
+    "material": "Bouclette et noyer",
+    "color": "Crème",
+    "description": "Canapé lumineux en bouclette, souligné de noyer.",
+    "imageFile": "canapes-sale.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      18
+    ],
+    "imagePrompt": "Cream boucle sofa, shallow S-shaped back line, one arm only, opposite end finished by a curved walnut panel, plump bench seat. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-moulay",
+    "name": "Moulay",
+    "category": "canapes",
+    "price": 14900,
+    "material": "Velours",
+    "color": "Bleu nuit",
+    "description": "Canapé trois places bleu nuit à l’élégance théâtrale.",
+    "imageFile": "canapes-moulay.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      19
+    ],
+    "imagePrompt": "Three-seat midnight blue velvet sofa, high arched centre back, narrow stepped sides, single seat, turned dark wood legs. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-safran",
+    "name": "Safran",
+    "category": "canapes",
+    "price": 13500,
+    "material": "Tissu chenille",
+    "color": "Prune",
+    "description": "Canapé accueillant en chenille prune, aux courbes généreuses.",
+    "imageFile": "canapes-safran.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      21
+    ],
+    "imagePrompt": "Plum chenille sofa, two cushions meeting along a curved diagonal seam, tilted low back, flat crescent arms, small oak block feet. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-perle",
+    "name": "Perle",
+    "category": "canapes",
+    "price": 11900,
+    "material": "Bouclette et bois foncé",
+    "color": "Blanc nacré",
+    "description": "Petit canapé arrondi en bouclette, idéal pour un coin lecture.",
+    "imageFile": "canapes-perle.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      22
+    ],
+    "imagePrompt": "Small pearl white boucle two-seat sofa, back shaped like an open seashell with a few wide soft folds, one round seat, small dark wood feet. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-riad",
+    "name": "Riad",
+    "category": "canapes",
+    "price": 14900,
+    "material": "Velours",
+    "color": "Bordeaux",
+    "description": "Canapé trois places en velours bordeaux, inspiré des arcs marocains.",
+    "imageFile": "canapes-riad.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      23
+    ],
+    "imagePrompt": "Three-seat burgundy velvet sofa, smooth back outlined by three connected Moroccan horseshoe arches, straight single seat, thin brushed brass feet. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-cacao",
+    "name": "Cacao",
+    "category": "canapes",
+    "price": 11900,
+    "material": "Bouclette et chêne",
+    "color": "Brun cacao",
+    "description": "Banquette design en bouclette cacao, aux formes libres.",
+    "imageFile": "canapes-cacao.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      25
+    ],
+    "imagePrompt": "Cocoa brown boucle daybed sofa, seat with an irregular kidney-shaped outline, one triangular soft back support set off-centre, curved oak base, no attached table. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "canapes-majeste",
+    "name": "Majesté",
+    "category": "canapes",
+    "price": 23900,
+    "material": "Velours",
+    "color": "Violet profond",
+    "description": "Grand canapé d’angle en velours violet, aux lignes élégantes.",
+    "imageFile": "canapes-majeste.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      24
+    ],
+    "imagePrompt": "Deep purple velvet corner sofa, smooth untufted seats, outer back curving around the corner, narrow tapered arms, low dark walnut base. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "fauteuils-todra",
+    "name": "Todra",
+    "category": "fauteuils",
+    "price": 6500,
+    "material": "Laine bouclée et noyer",
+    "color": "Ivoire",
+    "description": "Fauteuil enveloppant posé sur une structure sculptée en noyer.",
+    "imageFile": "fauteuils-todra.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      13
+    ],
+    "imagePrompt": "Ivory curly wool armchair, shield-shaped tilted back separate from a round seat, one curved walnut ribbon forming both arms and legs. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "fauteuils-galet",
+    "name": "Galet",
+    "category": "fauteuils",
+    "price": 7900,
+    "material": "Bouclette",
+    "color": "Beige rosé",
+    "description": "Grand fauteuil cocon et son pouf, inspirés des galets polis.",
+    "imageFile": "fauteuils-galet.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      6
+    ],
+    "imagePrompt": "Oversized rose-beige boucle lounge chair and pouf, both smooth asymmetrical polished-pebble shapes, no channels or segments, chair with one side higher than the other. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "fauteuils-grenade",
+    "name": "Grenade",
+    "category": "fauteuils",
+    "price": 7500,
+    "material": "Velours et laiton",
+    "color": "Bordeaux",
+    "description": "Fauteuil bas en velours grenat, au dossier demi-lune, posé sur un socle en laiton.",
+    "imageFile": "fauteuils-grenade.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      16
+    ],
+    "imagePrompt": "Low wide armchair in garnet velvet, thick square seat cushion with softly rounded corners, one plain low horizontal backrest shaped like a half-moon, two solid block arms of different widths, all surfaces smooth and plain, resting on a wide flat brushed brass plinth flush with the floor. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  },
+  {
+    "slug": "fauteuils-cedre",
+    "name": "Cèdre",
+    "category": "fauteuils",
+    "price": 6900,
+    "material": "Bouclette et cèdre",
+    "color": "Vert forêt",
+    "description": "Fauteuil vert forêt associant bouclette et bois massif.",
+    "imageFile": "fauteuils-cedre.png",
+    "imageApproved": false,
+    "typeReferenceOnly": [
+      20
+    ],
+    "imagePrompt": "Forest green boucle armchair, angular fan-shaped back, straight floating seat, two solid cedar side panels with a half-circle cutout, no loops or tubular arms. Original furniture design, not based on any existing brand, designer or product. Photorealistic catalogue photo, the whole piece fully visible and centred at a three-quarter angle, realistic proportions and upholstery seams, refined contemporary Moroccan interior, warm ivory plaster walls, pale stone floor, soft natural daylight, uncluttered. No people, no text, no logo, no watermark. Aspect ratio 4:3."
+  }
+]
