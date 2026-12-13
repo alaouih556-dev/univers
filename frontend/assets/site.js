@@ -67,7 +67,7 @@ function all(){return P}
 const collNames=['Signature','Horizon','Naturae','Atelier'];
 const collOf=p=>collNames[Math.floor(Math.max(0,P.indexOf(p))/6)%4];
 const typeName={canapes:'Canapé',fauteuils:'Fauteuil',tables:'Table',chambres:'Lit',coussins:'Coussin',chaises:'Chaise',rangements:'Rangement',decoration:'Objet de décoration',exterieur:'Mobilier d’extérieur',cuisines:'Cuisine',consoles:'Console'};
-const ownType=/^(lits?|tables?|canap[ée]s?|fauteuils?|consoles?|armoires?|coiffeuses?|dressings?|socles?|lampes?|pergolas?|gu[ée]ridons?|chaises?|coussins?|buffets?|[ée]tag[èe]res?|panneaux?|lampadaires?|banquettes?)(?=[\s’']|$)/i;
+const ownType=/^(lits?|tables?|canap[ée]s?|fauteuils?|consoles?|armoires?|coiffeuses?|dressings?|socles?|lampes?|pergolas?|gu[ée]ridons?|chaises?|coussins?|buffets?|[ée]tag[èe]res?|panneaux?|lampadaires?|banquettes?|cuisines?)(?=[\s’']|$)/i;
 const fullName=p=>ownType.test(p.name)?p.name:`${t(typeName[p.category]||catName(p.category))} ${p.name}`;
 /* a product with colour versions offers only those colours, each with its own photo; the others offer the shared colours */
 const colorsOf=p=>p?.variants?.length?p.variants.map(v=>({name:v.color,hex:v.hex,image:v.image,card:v.card})):colors;
