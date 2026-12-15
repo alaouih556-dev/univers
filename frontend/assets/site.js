@@ -5,7 +5,7 @@ const cfg=window.UDC||{base:'./',kind:'home'},root=cfg.base;
    The site is written in French; EN maps each French text to English.
    tr() translates rendered text nodes + attributes, t() is for strings built in code. */
 let LANG=localStorage.getItem('udc_lang')==='en'?'en':'fr';
-const EN={'Vert émeraude':'Emerald green','Bordeaux':'Burgundy','Crème':'Cream','Chocolat':'Chocolate','Travertin':'Travertine','Noyer':'Walnut','Blanc':'White','Noyer et laiton':'Walnut and brass','Laiton':'Brass','Console':'Console','La photo change selon le coloris choisi. Disponibilité à confirmer.':'The photo changes with the chosen colour. Availability to be confirmed.',
+const EN={'Vert olive':'Olive green','Bleu orage':'Storm blue','Gris perle':'Pearl grey','Rouille':'Rust','Bleu glacier':'Glacier blue','Ocre':'Ochre','Vert forêt':'Forest green','Gris bleu':'Blue grey','Taupe laqué':'Lacquered taupe','Méridienne':'Chaise longue','Méridiennes':'Chaises longues','Méridiennes & daybeds':'Chaises longues & daybeds','Vert émeraude':'Emerald green','Bordeaux':'Burgundy','Crème':'Cream','Chocolat':'Chocolate','Travertin':'Travertine','Noyer':'Walnut','Blanc':'White','Noyer et laiton':'Walnut and brass','Laiton':'Brass','Console':'Console','La photo change selon le coloris choisi. Disponibilité à confirmer.':'The photo changes with the chosen colour. Availability to be confirmed.',
  // header, menus, drawer
  'Contenu principal':'Main content','Menu':'Menu','Fermer':'Close','Rechercher':'Search','Mes favoris':'My favourites','Mon espace':'My account','Showrooms':'Showrooms','Retour':'Back','Produits':'Products','Collections':'Collections','Le Mag':'The Mag','Sur mesure':'Made to measure','Contact':'Contact','Séjour':'Living room','Cuisine':'Kitchen','Chambre':'Bedroom','Rangements':'Storage','Outdoor':'Outdoor','Décoration':'Decoration','Canapés':'Sofas','Fauteuils':'Armchairs','Coussins':'Cushions','Coussins & textile':'Cushions & textiles','Cuisines sur mesure':'Custom kitchens','Tables':'Tables','Tables de repas':'Dining tables','Chaises':'Chairs','Chaises, tabourets et bancs':'Chairs, stools and benches','Buffets, consoles et bibliothèques':'Sideboards, consoles and bookcases','Lits & chambres':'Beds & bedrooms','Outdoor / mobilier d’extérieur':'Outdoor furniture','Canapés, fauteuils et tables outdoor':'Outdoor sofas, armchairs and tables','Luminaires, miroirs et objets':'Lighting, mirrors and objects','Autres catégories':'Other categories','Luminaires':'Lighting','Tapis':'Rugs','Tout le catalogue':'Full catalogue','Demander un devis':'Request a quote','À la une':'Featured','Créations Automne-Hiver 2026':'Autumn-Winter 2026 creations','Découvrir':'Discover','Explorer':'Explore','À propos':'About','Nos Luxor':'Our Luxor','Cuisines':'Kitchens','Boutique déco':'Decor shop','Catalogue':'Catalogue','Service client':'Customer service','Service conseil en décoration':'Interior design advice','Nous contacter':'Contact us','Projets professionnels':'Professional projects','Guide d’entretien':'Care guide','Conditions de garantie':'Warranty terms','Confidentialité':'Privacy','Mentions légales':'Legal notice','Administration DEMO':'DEMO administration','Voir tous les produits':'See all products','Toutes les collections':'All collections','Notre savoir-faire':'Our craftsmanship','Canapés sur mesure':'Custom sofas','Coussins sur mesure':'Custom cushions','Meubles sur mesure':'Custom furniture','Le showroom':'The showroom','Recherche':'Search','Que recherchez-vous ?':'What are you looking for?','Les suggestions s’adaptent à votre recherche.':'Suggestions adapt to your search.','Aucun résultat.':'No results.','Accueil - Luxor Création':'Home - Luxor Création','Langue':'Language','Couleur':'Colour','Vue':'View','Diapositive':'Slide',
  // footer
@@ -66,8 +66,8 @@ let fav=JSON.parse(localStorage.getItem('udc_fav_v3')||'[]').map(newSlug);let cu
 function all(){return P}
 const collNames=['Signature','Horizon','Naturae','Atelier'];
 const collOf=p=>collNames[Math.floor(Math.max(0,P.indexOf(p))/6)%4];
-const typeName={canapes:'Canapé',fauteuils:'Fauteuil',tables:'Table',chambres:'Lit',coussins:'Coussin',chaises:'Chaise',rangements:'Rangement',decoration:'Objet de décoration',exterieur:'Mobilier d’extérieur',cuisines:'Cuisine',consoles:'Console'};
-const ownType=/^(lits?|tables?|canap[ée]s?|fauteuils?|consoles?|armoires?|coiffeuses?|dressings?|socles?|lampes?|pergolas?|gu[ée]ridons?|chaises?|coussins?|buffets?|[ée]tag[èe]res?|panneaux?|lampadaires?|banquettes?|cuisines?)(?=[\s’']|$)/i;
+const typeName={canapes:'Canapé',fauteuils:'Fauteuil',meridiennes:'Méridienne',tables:'Table',chambres:'Lit',coussins:'Coussin',chaises:'Chaise',rangements:'Rangement',decoration:'Objet de décoration',exterieur:'Mobilier d’extérieur',cuisines:'Cuisine',consoles:'Console'};
+const ownType=/^(lits?|tables?|canap[ée]s?|fauteuils?|consoles?|armoires?|coiffeuses?|dressings?|socles?|lampes?|pergolas?|gu[ée]ridons?|chaises?|coussins?|buffets?|[ée]tag[èe]res?|panneaux?|lampadaires?|banquettes?|cuisines?|m[ée]ridiennes?|daybeds?|chauffeuses?|tabourets?|biblioth[èe]ques?|meubles?)(?=[\s’']|$)/i;
 const fullName=p=>ownType.test(p.name)?p.name:`${t(typeName[p.category]||catName(p.category))} ${p.name}`;
 /* a product with colour versions offers only those colours, each with its own photo; the others offer the shared colours */
 const colorsOf=p=>p?.variants?.length?p.variants.map(v=>({name:v.color,hex:v.hex,image:v.image,card:v.card})):colors;
@@ -100,17 +100,17 @@ const logo=(cls='')=>`<a class="logo ${cls}" href="${h('')}" aria-label="Accueil
 
 /* ---------- Navigation data ---------- */
 const menuCols=[
- [['Séjour',[['canapes','Canapés'],['fauteuils','Fauteuils'],['coussins','Coussins & textile']]],['Cuisine',[['cuisines','Cuisines sur mesure'],['tables','Tables de repas'],['chaises','Chaises, tabourets et bancs']]],['Rangements',[['rangements','Buffets, consoles et bibliothèques'],['consoles','Consoles']]]],
+ [['Séjour',[['canapes','Canapés'],['fauteuils','Fauteuils'],['meridiennes','Méridiennes & daybeds'],['coussins','Coussins & textile']]],['Cuisine',[['cuisines','Cuisines sur mesure'],['tables','Tables de repas'],['chaises','Chaises, tabourets et bancs']]],['Rangements',[['rangements','Buffets, consoles et bibliothèques'],['consoles','Consoles']]]],
  [['Chambre',[['chambres','Lits & chambres']]],['Outdoor / mobilier d’extérieur',[['exterieur','Canapés, fauteuils et tables outdoor']]],['Décoration',[['decoration','Luminaires, miroirs et objets']]]]
 ];
 /* Products panel levels: [label, url] for links, [label, null, levelId] for sub-levels */
 const pmLevels={
  root:{title:'Menu',items:[['Collections','collections/'],['Produits',null,'produits'],['Le Mag','inspirations/'],['Sur mesure','fabrication-sur-mesure/'],['Showrooms','contact/'],['Contact','demander-un-devis/']]},
  produits:{title:'Produits',parent:'root',items:[['Séjour',null,'sejour'],['Cuisine',null,'salle'],['Chambre','catalogue/chambres/'],['Rangements','catalogue/rangements/'],['Outdoor','catalogue/exterieur/'],['Décoration','catalogue/decoration/']]},
- sejour:{title:'Séjour',parent:'produits',items:[['Canapés','catalogue/canapes/'],['Fauteuils','catalogue/fauteuils/'],['Coussins','catalogue/coussins/']]},
+ sejour:{title:'Séjour',parent:'produits',items:[['Canapés','catalogue/canapes/'],['Fauteuils','catalogue/fauteuils/'],['Méridiennes','catalogue/meridiennes/'],['Coussins','catalogue/coussins/']]},
  salle:{title:'Cuisine',parent:'produits',items:[['Cuisines sur mesure','catalogue/cuisines/'],['Tables','catalogue/tables/'],['Chaises','catalogue/chaises/']]}
 };
-const roomOf={canapes:'sejour',fauteuils:'sejour',coussins:'sejour',tables:'salle',chaises:'salle',cuisines:'salle'};
+const roomOf={canapes:'sejour',fauteuils:'sejour',meridiennes:'sejour',coussins:'sejour',tables:'salle',chaises:'salle',cuisines:'salle'};
 /* Menus follow the categories managed in the admin: deleted categories are hidden,
    categories added later are listed under "Autres catégories" (drawer, mega menu and products panel). */
 {const ids=new Set(C.map(c=>c.id)),catOf=u=>(/^catalogue\/([^/]+)\/$/.exec(u||'')||[])[1];
@@ -212,7 +212,7 @@ function card(p){const on=fav.includes(p.slug);return `<article class="p-card" d
 const carousel=(id,items)=>`<div class="rail-wrap"><button class="rail-arrow prev" data-rail="${id}" data-dir="-1" aria-label="Précédent">${I.prev}</button><div class="rail" id="${id}">${items}</div><button class="rail-arrow next" data-rail="${id}" data-dir="1" aria-label="Suivant">${I.next}</button></div>`;
 const productRail=(heading,ps,id='rail-products',link='catalogue/')=>`<section class="section"><div class="wrap">${sectionTitle(heading,link,'Voir tous les produits')}${carousel(id,ps.map(p=>`<div class="rail-item">${card(p)}</div>`).join(''))}</div></section>`;
 const productGridSection=(heading,ps)=>`<section class="section"><div class="wrap">${sectionTitle(heading,'catalogue/','Voir tous les produits')}<div class="product-grid four">${ps.map(card).join('')}</div></div></section>`;
-const catPhoto={canapes:'canapes.webp',tables:'tables.webp',chambres:'chambres.webp',fauteuils:'view-1-0.webp',coussins:'view-1-1.webp',chaises:'tables.webp',rangements:'view-1-1.webp',decoration:'view-1-2.webp',exterieur:'hero-ivoire.webp',cuisines:'cuisine-3.webp'};
+const catPhoto={canapes:'canapes.webp',meridiennes:'produit-meridiennes-daybed-capitonne-cadre-noyer-carte.webp',tables:'tables.webp',chambres:'chambres.webp',fauteuils:'view-1-0.webp',coussins:'view-1-1.webp',chaises:'tables.webp',rangements:'view-1-1.webp',decoration:'view-1-2.webp',exterieur:'hero-ivoire.webp',cuisines:'cuisine-3.webp'};
 const inspos=[['salon-contemporain','Salon contemporain','Un salon lumineux où les courbes s’expriment librement.','hero-cognac.webp'],['chambre-serenite','Chambre sérénité','Des textiles délicats et une atmosphère apaisante.','chambres.webp'],['salle-a-manger','L’art de recevoir','Des matières naturelles autour d’une grande table.','tables.webp'],['matiere-naturelle','Esprit matière','Bois, fibres, étoffes : le charme des textures.','hero-ivoire.webp'],['terrasse-mediterraneenne','Terrasse méditerranéenne','La vie à l’extérieur, simplement.','hero-ivoire.webp'],['atelier-coussins','Le détail textile','Coussins, revêtements et savoir-faire.','canapes.webp']];
 
 /* ---------- Home ---------- */
@@ -262,14 +262,14 @@ function banner(img,t,sub){return `<section class="page-banner"><img src="${loca
 
 /* ---------- Catalogue: room pages (banner + one section per category) ---------- */
 const rooms=[
- {id:'sejour',name:'Séjour',img:'hero-salon-vert.webp',cats:['canapes','fauteuils','coussins']},
+ {id:'sejour',name:'Séjour',img:'hero-salon-vert.webp',cats:['canapes','fauteuils','meridiennes','coussins']},
  {id:'salle',name:'Cuisine',img:'cuisine-7.webp',cats:['cuisines','tables','chaises']},
  {id:'chambre',name:'Chambre',img:'chambres.webp',cats:['chambres']},
  {id:'rangements',name:'Rangements',img:'view-1-1.webp',cats:['rangements','consoles']},
  {id:'outdoor',name:'Outdoor',img:'hero-ivoire.webp',cats:['exterieur']},
  {id:'deco',name:'Décoration',img:'view-1-2.webp',cats:['decoration']}
 ];
-const sectionName={canapes:'Canapés',fauteuils:'Fauteuils',coussins:'Coussins & textile',tables:'Tables de repas',chaises:'Chaises & tabourets',chambres:'Lits & chambres',rangements:'Rangements',exterieur:'Mobilier d’extérieur',decoration:'Objets & luminaires',cuisines:'Cuisines sur mesure',consoles:'Consoles'};
+const sectionName={canapes:'Canapés',fauteuils:'Fauteuils',meridiennes:'Méridiennes & daybeds',coussins:'Coussins & textile',tables:'Tables de repas',chaises:'Chaises & tabourets',chambres:'Lits & chambres',rangements:'Rangements',exterieur:'Mobilier d’extérieur',decoration:'Objets & luminaires',cuisines:'Cuisines sur mesure',consoles:'Consoles'};
 const chevron=d=>`<svg viewBox="0 0 24 24"><path d="${d==='up'?'m6 15 6-6 6 6':'m6 9 6 6 6-6'}"/></svg>`;
 function rtile(p){return `<a class="rtile" href="${purl(p)}" data-coll="${esc(collOf(p)||'')}"><span class="rt-img">${picture(p.image||local(p.fallback),fallback(p),'',p.name)}</span><span class="rt-cap"><span class="rt-name">${esc(fullName(p))}</span><span class="rt-price">${t('À partir de')} ${money(p.price)}</span></span></a>`}
 function catalogue(cat=''){
